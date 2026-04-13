@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+ * Design Tokens
+ * Follows CLAUDE.md: Primitive → Semantic → Component layering.
+ * All runtime values must reference these tokens — never hex inline.
+ * ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* ─── Typography ─────────────────────────────── */
+  /* Font stacks are composed from next/font variables declared in layout.tsx. */
+  --font-ui: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-noto), "Hiragino Sans", "Noto Sans JP", ui-sans-serif, sans-serif;
+  --font-jp-mincho: var(--font-zen), "Hiragino Mincho ProN", "Yu Mincho", ui-serif, serif;
+  --font-en-serif: var(--font-cormorant), "Cormorant Garamond", ui-serif, serif;
+
+  /* Scale per CLAUDE.md — every font size in the app must be one of these. */
+  --text-xs: 11px;
+  --text-xs--line-height: 1.4;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.4;
+  --text-base: 16px;
+  --text-base--line-height: 1.6;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 1.1;
+
+  /* ─── Primitive colors (raw values, never used directly in components) ─── */
+  --color-washi-50: #FDFBF7;
+  --color-washi-100: #F0ECE4;
+  --color-sumi-500: #8B7356;
+  --color-sumi-700: #5C4A32;
+  --color-sumi-900: #3A3028;
+  --color-wood-400: #C89970;
+  --color-wood-500: #B07A4B;
+  --color-wood-600: #8E5F38;
+
+  /* ─── Semantic tokens (light) ────────────────── */
+  --color-bg: #F0ECE4;
+  --color-surface: #FDFBF7;
+  --color-text: #3A3028;
+  --color-text-muted: #5C4A32;
+  --color-text-subtle: #8B7356;
+  --color-border: rgba(92, 74, 50, 0.12);
+  --color-border-subtle: rgba(92, 74, 50, 0.06);
+  --color-overlay-hover: rgba(92, 74, 50, 0.06);
+  --color-overlay-active: rgba(92, 74, 50, 0.12);
+
+  --color-primary: #B07A4B;
+  --color-primary-hover: #8E5F38;
+  --color-primary-soft: rgba(176, 122, 75, 0.08);
+  --color-primary-ring: rgba(176, 122, 75, 0.25);
+
+  --color-chip-bg: #5C4A32;
+  --color-chip-text: #FDFBF7;
+
+  /* Status colors — used for validation, notifications, etc. */
+  --color-success: #16A34A;
+  --color-warning: #CA8A04;
+  --color-error: #DC2626;
+  --color-info: #2563EB;
+
+  /* ─── Motion ─────────────────────────────────── */
+  --animate-wave: wave 1.2s ease-in-out infinite;
+  --animate-sigil-pulse: sigilPulse 4s ease-in-out infinite;
+  --animate-cutin-enter: cutinEnter 0.4s ease-out;
+  /* LP showcase — slightly longer (520ms) + steeper ease curve so each
+   * character swap reads as a deliberate scene change rather than a
+   * generic crossfade. Name slides in first, lines follow with stagger. */
+  --animate-showcase-in: showcaseIn 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-showcase-in-delayed: showcaseIn 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms backwards;
+  --animate-showcase-in-slow: showcaseIn 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms backwards;
+}
+
+/* ─── Dark mode overrides ──────────────────────────
+ * Each light token gets an intentional dark counterpart (not a naive inversion).
+ * Toggled automatically via system preference. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1A1714;
+    --color-surface: #221E1A;
+    --color-text: #F5E6D0;
+    --color-text-muted: #D4BC96;
+    --color-text-subtle: #9A8466;
+    --color-border: rgba(245, 230, 208, 0.14);
+    --color-border-subtle: rgba(245, 230, 208, 0.06);
+    --color-overlay-hover: rgba(245, 230, 208, 0.06);
+    --color-overlay-active: rgba(245, 230, 208, 0.12);
+
+    --color-primary: #C89970;
+    --color-primary-hover: #D4A882;
+    --color-primary-soft: rgba(200, 153, 112, 0.12);
+    --color-primary-ring: rgba(200, 153, 112, 0.35);
+
+    --color-chip-bg: #D4BC96;
+    --color-chip-text: #1A1714;
+
+    --color-success: #4ADE80;
+    --color-warning: #FACC15;
+    --color-error: #F87171;
+    --color-info: #60A5FA;
+  }
+}
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.35); }
+}
+
+@keyframes sigilPulse {
+  0%, 100% { opacity: 0.07; transform: rotate(0deg); }
+  50% { opacity: 0.12; transform: rotate(3deg); }
+}
+
+@keyframes cutinEnter {
+  0% { opacity: 0; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ─── Anime-style cut-in transitions (LP showcase) ────────
+ *
+ * The goal is an eyecatch: diagonal slash wipes the frame, the new
+ * character lands with impact, type overshoots slightly and settles.
+ * Three cooperating keyframes below — slash (stage), scene-in (bg),
+ * text-in (copy). All run at the same moment and resolve together. */
+
+/* Diagonal slash — a parallelogram of accent color sweeps across the
+ * stage. Acts as the transition itself, not just decoration. */
+@keyframes cutinSlash {
+  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  20%  { opacity: 1; }
+  55%  { opacity: 1; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
+/* Background / scene enter — a clipped diagonal reveal, starting from
+ * the lower-left and resolving to full frame. Pairs with the slash so
+ * it looks like the slash is "cutting through" to the next scene. */
+@keyframes cutinSceneIn {
+  0% {
+    clip-path: polygon(0 100%, 0 100%, 0 100%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Text lands with impact: scales from 0.92, small overshoot, then
+ * settles. No blur — cut-ins read best when type is crisp. */
+@keyframes cutinTextIn {
+  0%   { opacity: 0; transform: translateX(-36px) scale(0.92); }
+  55%  { opacity: 1; transform: translateX(4px) scale(1.015); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* Name chip slides in from far left with a quick snap — appears before
+ * the main line so the viewer's eye catches "who" before "what". */
+@keyframes cutinChipIn {
+  0%   { opacity: 0; transform: translateX(-60px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Sigil swells in and settles into its ambient rotation loop. */
+@keyframes cutinSigilIn {
+  0%   { opacity: 0; transform: rotate(-8deg) scale(0.7); }
+  70%  { opacity: 0.18; transform: rotate(2deg) scale(1.04); }
+  100% { opacity: 0.14; transform: rotate(0) scale(1); }
+}
+
+/* ─── Reduced motion (CLAUDE.md requirement) ───────
+ * Honor the user's system preference on every animation and transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Keyboard focus ring ──────────────────────────
+ * Visible only on keyboard navigation, rendered outside the element. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ─── Volume slider ────────────────────────────────
+ * Styles the native <input type="range"> used for BGM volume. Cross-browser
+ * range styling requires vendor-specific selectors; we keep it minimal and
+ * inherit the wood-tone palette from the semantic tokens. */
+.slider {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  height: 14px;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-primary) 0,
+    var(--color-primary) var(--slider-fill, 50%),
+    var(--color-border) var(--slider-fill, 50%),
+    var(--color-border) 100%
+  );
+}
+.slider::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+.slider::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  margin-top: -5px;
+  transition: transform 120ms ease-out;
+}
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  transition: transform 120ms ease-out;
+}
+.slider:hover::-webkit-slider-thumb,
+.slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.slider:hover::-moz-range-thumb,
+.slider:focus-visible::-moz-range-thumb {
+  transform: scale(1.2);
+}
